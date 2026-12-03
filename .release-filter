@@ -1,0 +1,19 @@
+# Files shipped in the release and preview zips.
+# rsync filter rules: checked top to bottom, first match wins.
+# "***" means the folder and everything in it; "- *" drops anything not listed.
++ /style.css
++ /screenshot.png
++ /composer.json
++ /README.md
+# Root templates (functions.php, header.php, page.php, ...)
++ /*.php
++ /inc/***
++ /template-parts/***
+# ACF loads field groups from the theme's acf-json folder.
++ /acf-json/***
+# Compiled assets. dist/img and dist/archived are also linked from the nginx
+# redirects in hale-platform. src/ is build input; error-pages/ are served by
+# hale-platform's own nginx copy.
+- /dist/**.map
++ /dist/***
+- *
