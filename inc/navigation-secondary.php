@@ -26,15 +26,11 @@ class NavigationSecondary
 
         // Prevent the procedure-rules page slug being edited - it's a seed page for the secondary navigation.
         add_filter('wp_unique_post_slug', function ($slug, $post_ID, $post_status, $post_type) {
-            if ($post_type === 'page' && $post_ID === get_page_by_path('courts/procedure-rules')->ID) {
+            if ($post_type === 'page' && $post_ID === get_page_by_path('courts/procedure-rules')?->ID) {
                 return 'procedure-rules';
             }
             return $slug;
         }, 10, 4);
-
-        add_action('delete_transient_' . self::CACHE_KEY, function () {
-            error_log('Secondary navigation cache cleared');
-        });
     }
 
 
@@ -95,7 +91,8 @@ class NavigationSecondary
         }
 
         // Procedure rules is a seed page for the secondary navigation, get it's ID here.
-        $procedure_rules_id = get_page_by_path('courts/procedure-rules')->ID;
+        // A site without the page gets the navigation without that item.
+        $procedure_rules_id = get_page_by_path('courts/procedure-rules')?->ID;
 
         // The items aren't cached, so populate the items array.
         $items = [
@@ -104,12 +101,12 @@ class NavigationSecondary
                 'label' => 'Courts',
                 'url' => 'https://www.gov.uk/government/organisations/hm-courts-and-tribunals-service',
             ],
-            [
+            ...($procedure_rules_id ? [[
                 'id' => "procedure-rules-$procedure_rules_id",
                 'label' => 'Procedure rules',
                 'url' => get_permalink($procedure_rules_id),
                 'children' => $this->getChildPagesForNavigation($procedure_rules_id),
-            ],
+            ]] : []),
             [
                 'id' => "www-gov-uk-government-organisations-hm-prison-and-probation-service",
                 'label' => 'Offenders',
